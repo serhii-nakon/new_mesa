@@ -1,5 +1,16 @@
 Description:</br>
-Here simple build newest Mesa with last LLVM (yes, it contain already prebuilt newer LLVM from official LLVM APT repo) and new DRM for current Debian.
+Here simple build newest Mesa and new DRM for current Debian.
+
+Host requirements (needed for both build and release install):</br>
+Mesa 26.3 and newer is built against newer Wayland from `trixie-backports`, so the host also needs Wayland libraries from backports.
+With the stock Debian trixie Wayland (1.23) Vulkan fails to load (`vulkaninfo` errors about an undefined `wl_..._interface` symbol).
+1) Enable backports - `echo 'deb http://deb.debian.org/debian trixie-backports main' | sudo tee /etc/apt/sources.list.d/backports.list`
+2) Run `sudo apt update`
+3) Upgrade Wayland libraries (amd64 and i386 must have the same version, so upgrade all of them together):
+```
+sudo apt install -t trixie-backports libwayland-client0:amd64 libwayland-client0:i386 libwayland-cursor0:amd64 libwayland-egl1:amd64 libwayland-server0:amd64 libwayland-server0:i386
+```
+4) Log out and log in again (or reboot), so running applications use the new libraries
 
 To build Mesa:
 1) You need clone this repository - "git clone https://github.com/serhii-nakon/new_mesa.git";
@@ -18,6 +29,7 @@ LIBVA_DRIVERS_PATH="/opt/mesa64/lib/x86_64-linux-gnu/dri:/opt/mesa32/lib/i386-li
 ```
 
 To install from release:
+0) Make sure host requirements above are installed
 1) Download archive
 2) Extract files (it should contain mesa32 and mesa64 dirs)
 3) Install Mesa 32 bit `sudo cp -vr mesa32/ /opt/`

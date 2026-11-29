@@ -16,6 +16,14 @@ RUN apt -y install apt-utils lsb-release gnupg2 sudo git python3 python3-setupto
     libxrandr-dev libxcb-sync-dev libsensors-dev libx11-dev libudev-dev libpciaccess-dev libcairo-dev \
     wayland-protocols libwayland-bin directx-headers-dev
 
+# Mesa >= 26.3 needs wayland-protocols >= 1.49 (built as meson subproject),
+# its XML uses the "frozen" attribute that trixie's wayland-scanner 1.23 rejects
+# with --strict, so take newer wayland (scanner + dev packages) from backports
+RUN echo 'deb http://deb.debian.org/debian/ trixie-backports main' >> /etc/apt/sources.list
+RUN apt update
+RUN apt -y install -t trixie-backports libwayland-bin libwayland-dev libwayland-egl-backend-dev
+RUN wayland-scanner --version
+
 # Create regular user, its uid must match the host user that owns the
 # mounted /home/jenkins/out, otherwise result cannot be copied out
 ARG HOST_UID=1000
@@ -39,8 +47,8 @@ ENV PREFIX=/opt/mesa${BITS}
 RUN sudo mkdir ${PREFIX}
 RUN sudo chmod -Rv o+rw,g+rw ${PREFIX}
 
-# Versions to build (can be overridden - "docker compose build --build-arg MESA_VERSION=26.2.4")
-ARG MESA_VERSION=26.2.4
+# Versions to build (can be overridden - "docker compose build --build-arg MESA_VERSION=26.3.1")
+ARG MESA_VERSION=26.3.1
 ARG LIBDRM_VERSION=2.4.134
 
 # Clone Mesa and libdrm
