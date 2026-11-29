@@ -23,7 +23,11 @@ on:
 jobs:
   build:
     name: Build Mesa
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest (26.04): its Docker 29.4.2 seccomp profile blocks
+    # socketcall, so i386 glibc containers (build32) have no network at all.
+    # Back to ubuntu-latest once Docker there is >= 29.4.3, see
+    # https://github.com/actions/runner-images/issues/14790
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     permissions:
       contents: write
